@@ -98,3 +98,48 @@ test.describe('at 320 CSS pixels wide', () => {
     await expectStops(page, ['Paphos', 'Ayia Napa']);
   });
 });
+
+test('write a postcard, copy it, and find it closed after a reload', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/');
+  await expect(page.getByRole('button', { name: 'Write my postcard' })).toHaveCount(0);
+
+  for (const name of ['Nicosia', 'Paphos', 'Troodos']) {
+    await page.getByRole('button', { name: `Add ${name} to My Trip` }).click();
+  }
+  await page.getByRole('button', { name: 'Move Troodos up' }).click();
+  await page.getByRole('button', { name: 'Write my postcard' }).click();
+
+  const card = page.getByRole('region', { name: 'Greetings from Cyprus!' });
+  await expect(card.getByRole('heading', { name: 'Greetings from Cyprus!' })).toBeVisible();
+  await expect(card).toContainText('Nicosia → Troodos → Paphos');
+  await expect(card).toContainText('3 stops, 0 regrets.');
+
+  await page.getByRole('button', { name: 'Copy postcard' }).click();
+  await expect(page.getByRole('status')).toContainText('Postcard copied.');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+    'Greetings from Cyprus!\nNicosia → Troodos → Paphos\n🏙️⛰️🏛️\n3 stops, 0 regrets.',
+  );
+
+  await page.reload();
+  await expect(card).toHaveCount(0);
+  await expect(trip(page).getByText('3 stops')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Write my postcard' })).toBeVisible();
+});
+
+test.describe('postcard at 320 CSS pixels wide', () => {
+  test.use({ viewport: { width: 320, height: 700 } });
+
+  test('a six-stop postcard does not overflow and can be copied', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.goto('/');
+    for (const name of ['Nicosia', 'Larnaca', 'Limassol', 'Paphos', 'Troodos', 'Ayia Napa']) {
+      await page.getByRole('button', { name: `Add ${name} to My Trip` }).click();
+    }
+    await page.getByRole('button', { name: 'Write my postcard' }).click();
+    await page.getByRole('button', { name: 'Copy postcard' }).click();
+    await expect(page.getByRole('status')).toContainText('Postcard copied.');
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+    expect(overflow).toBe(false);
+  });
+});
