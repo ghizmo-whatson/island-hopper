@@ -98,3 +98,23 @@ test.describe('at 320 CSS pixels wide', () => {
     await expectStops(page, ['Paphos', 'Ayia Napa']);
   });
 });
+
+test('the postcard works at 320 px, and is closed after a reload while the trip stays', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto('/');
+  for (const name of ['Nicosia', 'Larnaca', 'Limassol', 'Paphos', 'Troodos', 'Ayia Napa']) {
+    await page.getByRole('button', { name: `Add ${name} to My Trip` }).click();
+  }
+
+  await page.getByRole('button', { name: 'Write my postcard' }).click();
+  await expect(page.getByRole('heading', { name: 'Greetings from Cyprus!' })).toBeVisible();
+  await expect(page.getByText('6 stops, 0 regrets.')).toBeVisible();
+  await page.getByRole('button', { name: 'Copy postcard' }).focus();
+  await expect(page.getByRole('button', { name: 'Copy postcard' })).toBeVisible();
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Greetings from Cyprus!' })).toHaveCount(0);
+  await expect(trip(page).getByText('6 stops')).toBeVisible();
+});
