@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { findDestination } from '../data/destinations';
+import { buildPostcard, postcardText } from '../lib/postcard';
 import { formatStopCount, type Direction, type Trip } from '../lib/trip';
 import ResetConfirmation from './ResetConfirmation';
 import TripMap from './TripMap';
@@ -10,6 +11,7 @@ interface TripPanelProps {
   onRemove: (id: string) => void;
   onMove: (id: string, direction: Direction) => void;
   onReset: () => void;
+  onStatus: (message: string) => void;
 }
 
 /** Which control should receive focus after the next render. */
@@ -19,8 +21,10 @@ type PendingFocus =
   | { kind: 'heading' }
   | { kind: 'reset' };
 
-export default function TripPanel({ trip, status, onRemove, onMove, onReset }: TripPanelProps) {
+export default function TripPanel({ trip, status, onRemove, onMove, onReset, onStatus }: TripPanelProps) {
   const [confirming, setConfirming] = useState(false);
+  const [postcardOpen, setPostcardOpen] = useState(false);
+  const postcardHeadingRef = useRef<HTMLHeadingElement>(null);
   const pendingFocus = useRef<PendingFocus | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const resetRef = useRef<HTMLButtonElement>(null);
@@ -52,6 +56,25 @@ export default function TripPanel({ trip, status, onRemove, onMove, onReset }: T
     }
     (element ?? headingRef.current)?.focus();
   }, [trip, confirming]);
+
+  // The postcard has no state of its own: it closes when the trip becomes empty.
+  if (postcardOpen && trip.length === 0) setPostcardOpen(false);
+  const postcard = buildPostcard(trip);
+
+  const handleWritePostcard = () => {
+    setPostcardOpen(true);
+    // Wait for the postcard to render, then move focus to its heading.
+    setTimeout(() => postcardHeadingRef.current?.focus(), 0);
+  };
+
+  const handleCopyPostcard = async () => {
+    try {
+      await navigator.clipboard.writeText(postcardText(postcard));
+      onStatus('Postcard copied.');
+    } catch {
+      onStatus("Couldn't copy. Select the text and copy it yourself.");
+    }
+  };
 
   const handleMove = (id: string, direction: Direction) => {
     pendingFocus.current = { kind: 'move', id, direction };
@@ -146,6 +169,28 @@ export default function TripPanel({ trip, status, onRemove, onMove, onReset }: T
             );
           })}
         </ol>
+      )}
+
+      {trip.length > 0 && (
+        <button type="button" className="button button--postcard" onClick={handleWritePostcard}>
+          Write my postcard
+        </button>
+      )}
+
+      {postcardOpen && trip.length > 0 && (
+        <article className="postcard" aria-labelledby="postcard-heading">
+          <h3 id="postcard-heading" ref={postcardHeadingRef} tabIndex={-1}>
+            {postcard.heading}
+          </h3>
+          <p className="postcard__route">{postcard.route}</p>
+          <p className="postcard__emojis" aria-hidden="true">
+            {postcard.emojis}
+          </p>
+          <p>{postcard.signOff}</p>
+          <button type="button" className="button" onClick={handleCopyPostcard}>
+            Copy postcard
+          </button>
+        </article>
       )}
 
       {trip.length > 0 &&

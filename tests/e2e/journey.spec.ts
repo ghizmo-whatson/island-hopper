@@ -98,3 +98,39 @@ test.describe('at 320 CSS pixels wide', () => {
     await expectStops(page, ['Paphos', 'Ayia Napa']);
   });
 });
+
+test('the postcard opens by keyboard, is closed after reload and the trip stays', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/');
+  for (const name of ['Nicosia', 'Troodos', 'Paphos']) {
+    await page.getByRole('button', { name: `Add ${name} to My Trip` }).click();
+  }
+  const write = page.getByRole('button', { name: 'Write my postcard' });
+  await write.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { name: 'Greetings from Cyprus!' })).toBeFocused();
+
+  await page.getByRole('button', { name: 'Copy postcard' }).click();
+  await expect(trip(page).getByRole('status')).toHaveText('Postcard copied.');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+    'Greetings from Cyprus!\nNicosia → Troodos → Paphos\n🏙️⛰️🏛️\n3 stops, 0 regrets.',
+  );
+
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Greetings from Cyprus!' })).toHaveCount(0);
+  await expectStops(page, ['Nicosia', 'Troodos', 'Paphos']);
+});
+
+test.describe('postcard at 320 CSS pixels wide', () => {
+  test.use({ viewport: { width: 320, height: 640 } });
+
+  test('a six-stop postcard does not overflow', async ({ page }) => {
+    await page.goto('/');
+    for (const name of ['Nicosia', 'Larnaca', 'Limassol', 'Paphos', 'Troodos', 'Ayia Napa']) {
+      await page.getByRole('button', { name: `Add ${name} to My Trip` }).click();
+    }
+    await page.getByRole('button', { name: 'Write my postcard' }).click();
+    await expect(page.getByRole('button', { name: 'Copy postcard' })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  });
+});
