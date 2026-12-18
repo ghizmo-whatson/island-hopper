@@ -1,0 +1,54 @@
+
+> island-hopper@1.0.0 verify
+> npm run lint && npm run typecheck && npm run test && npm run build && npm run test:e2e
+
+
+> island-hopper@1.0.0 lint
+> eslint . --max-warnings 0
+
+
+> island-hopper@1.0.0 typecheck
+> tsc -b
+
+
+> island-hopper@1.0.0 test
+> vitest run
+
+
+ RUN  v5.1.2 /Users/anatoliybakalov/Documents/experiments/epam_ai_track_1/island-hopper
+
+
+ Test Files  5 passed (5)
+      Tests  50 passed (50)
+   Start at  20:23:37
+   Duration  623ms (environment 51%, tests 28%, setup 13%, transform 5%, import 2%)
+
+
+> island-hopper@1.0.0 build
+> vite build
+
+vite v8.4.0 building client environment for production...
+transforming...
+✓ 27 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.67 kB │ gzip:  0.42 kB
+dist/assets/index-C1--7z94.css    5.81 kB │ gzip:  1.84 kB
+dist/assets/index-K_i4Tqx1.js   230.63 kB │ gzip: 72.34 kB
+
+✓ built in 44ms
+
+> island-hopper@1.0.0 test:e2e
+> playwright test
+
+
+Running 6 tests using 6 workers
+
+  ✓  1 [chromium] › tests/e2e/journey.spec.ts:61:1 › the trip can be built and reordered with the keyboard only (303ms)
+  ✓  2 [chromium] › tests/e2e/journey.spec.ts:47:1 › the trip survives a page reload (412ms)
+  ✓  5 [chromium] › tests/e2e/journey.spec.ts:86:3 › at 320 CSS pixels wide › has no horizontal scrolling and all controls remain usable (473ms)
+  ✓  4 [chromium] › tests/e2e/journey.spec.ts:133:3 › postcard at 320 CSS pixels wide › a six-stop postcard does not overflow and can be copied (564ms)
+  ✓  3 [chromium] › tests/e2e/journey.spec.ts:102:1 › write a postcard, copy it, and find it closed after a reload (593ms)
+  ✓  6 [chromium] › tests/e2e/journey.spec.ts:17:1 › plan, reorder, remove and reset a trip (661ms)
+
+  6 passed (1.4s)

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import DestinationList from './components/DestinationList';
 import Header from './components/Header';
 import TripPanel from './components/TripPanel';
@@ -15,6 +15,7 @@ function nameOf(id: string): string {
 export default function App() {
   const [trip, setTrip] = useState<Trip>(() => loadTrip(KNOWN_IDS));
   const [status, setStatus] = useState('');
+  const copyCount = useRef(0);
 
   useEffect(() => {
     saveTrip(trip);
@@ -38,6 +39,17 @@ export default function App() {
     setStatus(`Moved ${nameOf(id)} to stop ${next.indexOf(id) + 1} of ${next.length}.`);
   };
 
+  const handleCopyPostcard = async (text: string) => {
+    // Alternate an invisible suffix so repeating the same message is announced again.
+    const repeat = copyCount.current++ % 2 === 1 ? '\u200B' : '';
+    try {
+      await navigator.clipboard.writeText(text);
+      setStatus(`Postcard copied.${repeat}`);
+    } catch {
+      setStatus(`Couldn't copy. Select the text and copy it yourself.${repeat}`);
+    }
+  };
+
   const handleReset = () => {
     setTrip([]);
     setStatus('Trip reset. All stops removed.');
@@ -51,7 +63,14 @@ export default function App() {
       <Header />
       <main className="layout">
         <DestinationList destinations={DESTINATIONS} trip={trip} onAdd={handleAdd} />
-        <TripPanel trip={trip} status={status} onRemove={handleRemove} onMove={handleMove} onReset={handleReset} />
+        <TripPanel
+          trip={trip}
+          status={status}
+          onRemove={handleRemove}
+          onMove={handleMove}
+          onReset={handleReset}
+          onCopyPostcard={handleCopyPostcard}
+        />
       </main>
       <footer className="site-footer">
         <p>Island Hopper is a practice app. Your trip is saved only in this browser.</p>

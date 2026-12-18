@@ -424,3 +424,46 @@ h2 {
     transition: background-color 120ms ease-in-out;
   }
 }
+
+/* Postcard */
+
+.button--postcard {
+  margin-top: var(--space);
+  width: 100%;
+}
+
+.postcard {
+  margin-top: var(--space);
+  padding: var(--space);
+  background: var(--sea-light);
+  border: 2px dashed var(--sea);
+  border-radius: var(--radius);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.postcard__heading {
+  font-size: 1.25rem;
+}
+
+.postcard__route,
+.postcard__emojis,
+.postcard__signoff {
+  margin-top: 0.5rem;
+}
+
+.postcard__emojis {
+  font-size: 1.5rem;
+}
+
+.postcard__signoff {
+  font-weight: 700;
+}
+
+.postcard__actions {
+  margin-top: var(--space);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
