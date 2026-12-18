@@ -13,10 +13,12 @@ export default defineConfig({
   outputDir: './test-results/evidence',
   workers: 1,
   retries: 0,
+  timeout: 120_000,
   reporter: 'list',
   use: {
     baseURL: `http://localhost:${port}`,
     browserName: 'chromium',
+    launchOptions: { slowMo: 400 },
   },
   projects: [
     {
