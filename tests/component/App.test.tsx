@@ -187,3 +187,120 @@ describe('Island Hopper', () => {
     expect(map.querySelector('.trip-map__route')).toBeInTheDocument();
   });
 });
+
+describe('Route distance', () => {
+  const add = async (user: ReturnType<typeof userEvent.setup>, names: string[]) => {
+    for (const name of names) {
+      await user.click(screen.getByRole('button', { name: `Add ${name} to My Trip` }));
+    }
+  };
+  const distanceLine = () => within(tripRegion()).queryByText(/^Distance: /);
+  /** The distance line's own live region: polite, and not the status message region. */
+  const distanceRegion = () => {
+    const region = tripRegion().querySelector('[aria-live="polite"]');
+    if (!region) throw new Error('distance live region missing');
+    return region;
+  };
+
+  it('shows no distance for an empty trip or a single stop', async () => {
+    const { user } = setup();
+    expect(distanceLine()).not.toBeInTheDocument();
+    await add(user, ['Nicosia']);
+    expect(distanceLine()).not.toBeInTheDocument();
+    expect(distanceRegion()).toBeEmptyDOMElement();
+  });
+
+  it('shows ~142 km for Nicosia, Paphos, Troodos and ~97 km after moving Troodos up', async () => {
+    const { user } = setup();
+    await add(user, ['Nicosia', 'Paphos', 'Troodos']);
+    expect(distanceLine()).toHaveTextContent('Distance: ~142 km');
+    await user.click(screen.getByRole('button', { name: 'Move Troodos up' }));
+    expect(tripStops()).toEqual(['Nicosia', 'Troodos', 'Paphos']);
+    expect(distanceLine()).toHaveTextContent('Distance: ~97 km');
+    expect(within(tripRegion()).queryByText('Distance: ~142 km')).not.toBeInTheDocument();
+  });
+
+  it('updates after removing a middle stop (~51 km) or the first stop (~46 km)', async () => {
+    const first = setup();
+    await add(first.user, ['Nicosia', 'Paphos', 'Troodos']);
+    await first.user.click(screen.getByRole('button', { name: 'Remove Paphos from My Trip' }));
+    expect(distanceLine()).toHaveTextContent('Distance: ~51 km');
+  });
+
+  it('updates after removing the first stop (~46 km)', async () => {
+    const { user } = setup();
+    await add(user, ['Nicosia', 'Paphos', 'Troodos']);
+    await user.click(screen.getByRole('button', { name: 'Remove Nicosia from My Trip' }));
+    expect(distanceLine()).toHaveTextContent('Distance: ~46 km');
+  });
+
+  it('updates as stops are added: ~97 km, ~142 km, ~210 km', async () => {
+    const { user } = setup();
+    await add(user, ['Nicosia', 'Paphos']);
+    expect(distanceLine()).toHaveTextContent('Distance: ~97 km');
+    await add(user, ['Troodos']);
+    expect(distanceLine()).toHaveTextContent('Distance: ~142 km');
+    await add(user, ['Larnaca']);
+    expect(distanceLine()).toHaveTextContent('Distance: ~210 km');
+  });
+
+  it('totals all six destinations as ~303 km', async () => {
+    const { user } = setup();
+    await add(user, ['Nicosia', 'Larnaca', 'Limassol', 'Paphos', 'Troodos', 'Ayia Napa']);
+    expect(distanceLine()).toHaveTextContent('Distance: ~303 km');
+  });
+
+  it('computes the distance of a saved trip in its saved order', () => {
+    localStorage.setItem(TRIP_STORAGE_KEY, JSON.stringify(['nicosia', 'troodos', 'paphos']));
+    setup();
+    expect(distanceLine()).toHaveTextContent('Distance: ~97 km');
+    expect(tripStops()).toEqual(['Nicosia', 'Troodos', 'Paphos']);
+  });
+
+  it('keeps the distance while the reset confirmation is showing and after Cancel, and removes it after confirming', async () => {
+    const { user } = setup();
+    await add(user, ['Nicosia', 'Paphos', 'Troodos']);
+    await user.click(screen.getByRole('button', { name: 'Reset trip' }));
+    expect(screen.getByRole('alertdialog', { name: 'Reset your trip?' })).toBeInTheDocument();
+    expect(distanceLine()).toHaveTextContent('Distance: ~142 km');
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(distanceLine()).toHaveTextContent('Distance: ~142 km');
+    await user.click(screen.getByRole('button', { name: 'Reset trip' }));
+    await user.click(screen.getByRole('button', { name: 'Yes, reset trip' }));
+    expect(distanceLine()).not.toBeInTheDocument();
+    expect(distanceRegion()).toBeEmptyDOMElement();
+  });
+
+  it('puts the new distance in its own polite live region and leaves the status messages unchanged', async () => {
+    const { user } = setup();
+    await add(user, ['Nicosia', 'Paphos']);
+    const region = distanceRegion();
+    expect(region).not.toHaveAttribute('role', 'status');
+    expect(region).toHaveTextContent('Distance: ~97 km');
+
+    await user.click(screen.getByRole('button', { name: 'Add Troodos to My Trip' }));
+    expect(distanceRegion()).toBe(region); // the same element, so the change is announced
+    expect(region).toHaveTextContent('Distance: ~142 km');
+    expect(screen.getByRole('status')).toHaveTextContent(/^Added Troodos to My Trip\.$/);
+
+    await user.click(screen.getByRole('button', { name: 'Move Troodos up' }));
+    expect(screen.getByRole('status')).toHaveTextContent(/^Moved Troodos to stop 2 of 3\.$/);
+    await user.click(screen.getByRole('button', { name: 'Remove Paphos from My Trip' }));
+    expect(screen.getByRole('status')).toHaveTextContent(/^Removed Paphos from My Trip\.$/);
+  });
+
+  it('leaves the live region untouched when the distance does not change, and empties it when the trip is empty', async () => {
+    const { user } = setup();
+    await add(user, ['Nicosia', 'Paphos', 'Troodos']);
+    const region = distanceRegion();
+    const before = region.textContent;
+    await user.click(screen.getByRole('button', { name: 'Reset trip' }));
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(region.textContent).toBe(before);
+
+    await user.click(screen.getByRole('button', { name: 'Reset trip' }));
+    await user.click(screen.getByRole('button', { name: 'Yes, reset trip' }));
+    expect(region.textContent).toBe('');
+    expect(screen.getByRole('status')).toHaveTextContent('Trip reset. All stops removed.');
+  });
+});
