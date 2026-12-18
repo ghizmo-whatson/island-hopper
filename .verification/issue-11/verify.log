@@ -1,0 +1,59 @@
+
+> island-hopper@1.0.0 verify
+> npm run lint && npm run typecheck && npm run test && npm run build && npm run test:e2e
+
+
+> island-hopper@1.0.0 lint
+> eslint . --max-warnings 0
+
+
+> island-hopper@1.0.0 typecheck
+> tsc -b
+
+
+> island-hopper@1.0.0 test
+> vitest run
+
+
+ RUN  v5.1.2 /Users/anatoliybakalov/Documents/experiments/epam_ai_track_1/island-hopper
+
+
+ Test Files  4 passed (4)
+      Tests  59 passed (59)
+   Start at  15:29:43
+   Duration  1.12s (environment 55%, tests 29%, setup 13%, import 1%, transform 1%)
+
+
+> island-hopper@1.0.0 build
+> vite build
+
+vite v8.4.0 building client environment for production...
+transforming...
+✓ 26 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.67 kB │ gzip:  0.42 kB
+dist/assets/index-JTViyp5x.css    5.40 kB │ gzip:  1.77 kB
+dist/assets/index-m-BhXPmp.js   229.36 kB │ gzip: 72.05 kB
+
+✓ built in 45ms
+
+> island-hopper@1.0.0 test:e2e
+> playwright test
+
+
+Running 11 tests using 7 workers
+
+  ✓   1 [chromium] › tests/e2e/journey.spec.ts:61:1 › the trip can be built and reordered with the keyboard only (274ms)
+  ✓   5 [chromium] › tests/e2e/journey.spec.ts:111:3 › route distance › shows no distance for an empty trip or a single stop (347ms)
+  ✓   4 [chromium] › tests/e2e/journey.spec.ts:47:1 › the trip survives a page reload (428ms)
+  ✓   6 [chromium] › tests/e2e/journey.spec.ts:119:3 › route distance › follows adding, reordering and removing stops (485ms)
+  ✓   7 [chromium] › tests/e2e/journey.spec.ts:86:3 › at 320 CSS pixels wide › has no horizontal scrolling and all controls remain usable (496ms)
+  ✓   8 [chromium] › tests/e2e/journey.spec.ts:149:3 › route distance › the reordered distance survives a reload (326ms)
+  ✓   2 [chromium] › tests/e2e/journey.spec.ts:17:1 › plan, reorder, remove and reset a trip (628ms)
+  ✓   3 [chromium] › tests/e2e/journey.spec.ts:135:3 › route distance › removing a middle or first stop recalculates (635ms)
+  ✓  10 [chromium] › tests/e2e/journey.spec.ts:176:3 › route distance › works offline once the page has loaded (253ms)
+  ✓   9 [chromium] › tests/e2e/journey.spec.ts:160:3 › route distance › stays through the reset confirmation and Cancel, and is gone after confirming and reloading (421ms)
+  ✓  11 [chromium] › tests/e2e/journey.spec.ts:186:5 › route distance › at 320 CSS pixels wide › shows the six-stop distance in full, without clipping or horizontal scrolling (360ms)
+
+  11 passed (1.6s)
