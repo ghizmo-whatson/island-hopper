@@ -424,3 +424,33 @@ h2 {
     transition: background-color 120ms ease-in-out;
   }
 }
+
+/* Postcard */
+
+.postcard-section {
+  margin-top: var(--space);
+}
+
+.postcard__open,
+.postcard__copy {
+  width: 100%;
+}
+
+.postcard {
+  display: grid;
+  gap: 0.5rem;
+  padding: var(--space);
+  background: var(--sand);
+  border: 2px dashed var(--sea);
+  border-radius: var(--radius);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.postcard__emojis {
+  font-size: 1.5rem;
+}
+
+.postcard__signoff {
+  font-weight: 700;
+}
