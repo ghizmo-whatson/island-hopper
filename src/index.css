@@ -281,6 +281,13 @@ h2 {
   font-weight: 700;
 }
 
+.trip__distance:not(:empty) {
+  margin-top: 0.5rem;
+  font-weight: 700;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
 .trip__status:not(:empty) {
   margin-top: 0.5rem;
   font-size: 0.9rem;

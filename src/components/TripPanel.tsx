@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { findDestination } from '../data/destinations';
+import { formatDistance } from '../lib/distance';
 import { formatStopCount, type Direction, type Trip } from '../lib/trip';
 import ResetConfirmation from './ResetConfirmation';
 import TripMap from './TripMap';
@@ -85,6 +86,10 @@ export default function TripPanel({ trip, status, onRemove, onMove, onReset }: T
           {formatStopCount(trip.length)}
         </p>
       </div>
+
+      <p className="trip__distance" aria-live="polite" aria-atomic="true">
+        {formatDistance(trip)}
+      </p>
 
       <p role="status" className="trip__status">
         {status}
