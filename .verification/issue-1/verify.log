@@ -1,0 +1,53 @@
+
+> island-hopper@1.0.0 verify
+> npm run lint && npm run typecheck && npm run test && npm run build && npm run test:e2e
+
+
+> island-hopper@1.0.0 lint
+> eslint . --max-warnings 0
+
+
+> island-hopper@1.0.0 typecheck
+> tsc -b
+
+
+> island-hopper@1.0.0 test
+> vitest run
+
+
+ RUN  v5.1.2 /Users/anatoliybakalov/Documents/experiments/epam_ai_track_1/island-hopper
+
+
+ Test Files  5 passed (5)
+      Tests  51 passed (51)
+   Start at  21:42:55
+   Duration  841ms (environment 45%, tests 39%, setup 11%, transform 3%, import 2%)
+
+
+> island-hopper@1.0.0 build
+> vite build
+
+vite v8.4.0 building client environment for production...
+transforming...
+✓ 26 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.67 kB │ gzip:  0.42 kB
+dist/assets/index-Bn0Stcnt.css    5.65 kB │ gzip:  1.82 kB
+dist/assets/index-zxghOmqZ.js   230.03 kB │ gzip: 72.21 kB
+
+✓ built in 45ms
+
+> island-hopper@1.0.0 test:e2e
+> playwright test
+
+
+Running 5 tests using 5 workers
+
+  ✓  5 [chromium] › tests/e2e/journey.spec.ts:61:1 › the trip can be built and reordered with the keyboard only (227ms)
+  ✓  3 [chromium] › tests/e2e/journey.spec.ts:47:1 › the trip survives a page reload (380ms)
+  ✓  1 [chromium] › tests/e2e/journey.spec.ts:86:3 › at 320 CSS pixels wide › has no horizontal scrolling and all controls remain usable (411ms)
+  ✓  4 [chromium] › tests/e2e/journey.spec.ts:102:1 › the postcard works at 320 px, and is closed after a reload while the trip stays (463ms)
+  ✓  2 [chromium] › tests/e2e/journey.spec.ts:17:1 › plan, reorder, remove and reset a trip (543ms)
+
+  5 passed (1.3s)
